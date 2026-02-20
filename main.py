@@ -1,7 +1,14 @@
-import ollama
+import model
 
-client= ollama.Client()
-model="llama3.2:1b"
+model.model_start()
 
-response=client.generate(model=model, prompt="What is the capital of France?")
-print(response.response)
+history=[]
+
+while True:
+    userinput=input("you: ").strip()
+    if userinput.lower() in ('exit','quit'):
+        print("bye")
+        break
+    response= model.client.generate(model=model.model,prompt=userinput)
+    print("magpie: ",response.response)
+    history.append(response.response)
