@@ -1,14 +1,24 @@
+import sys
 import model
 
 model.model_start()
 model.get_history()
 
+try:
+    model.client.chat(model=model.model, messages=[{"role": "system","content": "!!THIS IS A SYSTEM GENERATED MESSAGE TO INITIALIZE THE MODEL, THIS MESSAGE IS DISPLAYED AT THE START OF EACH SESSION, REFRAIN FROM REPLYING TO THIS!!"}])
+except model.ollama.ResponseError as e:
+    print(f"--{e}--")
+    if not model.create_model():
+        model.model_stop()
+        sys.exit()
+
 while True:
-    userinput = input("you: ").strip()
-    if ''.join(userinput.split()).lower() in ('exit', 'quit'):
+    userinput = input("-you: ").strip()
+    if ''.join(userinput.split()).lower() in ('exit', 'quit','bye','close'):
         break
+
     response= model.client.chat(model=model.model,messages=[*model.history,{"role":"user","content":userinput}])
-    print("magpie: ",response.message.content)
+    print("-magpie: ",response.message.content)
     model.history+= [{"role":"user","content":userinput},{"role":"assistant","content":response.message.content}]
     model.log_history(userinput, response)
 
