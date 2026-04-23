@@ -1,4 +1,5 @@
 {
+    "basemodel": "llama3.2",
     "model":"blue-magpie",
     "modelfile_path":"C:/Users/abrar/OneDrive/Documents/CODING/language experiments/PYTHON/computer Ai/Modelfile",
     "url": "http://localhost:11434/api/chat"

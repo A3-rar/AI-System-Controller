@@ -14,7 +14,7 @@ try:
     model.client.chat(model=model.model, messages=[{"role": "system","content": "!!THIS IS A SYSTEM GENERATED MESSAGE TO INITIALIZE THE MODEL, THIS MESSAGE IS DISPLAYED AT THE START OF EACH SESSION, REFRAIN FROM REPLYING TO THIS!!"}])
 except model.ollama.ResponseError as e:
     if e.status_code == 400 or e.status_code == 404:
-        model.create_model()
+        model.model_create()
     else:
         model.model_stop()
         sys.exit()
@@ -25,10 +25,11 @@ print("-- type '\\help' to display the list of available system commands--")
 try:
     # agent loop
     while True:
+        print(model.basemodel)
         userinput = input("-you: ").strip()
         #system behaviour
         if ''.join(userinput.split()).lower() in '\\help':
-            print("--help: available system commands: \n--1.close-assistant:\t'exit', 'quit','bye','close'\n--2.deleting-model:\t'delete model'\n--3.history-control:\t'pausehistory', 'resumehistory'/'continuehistory'\n--4.delete-history:\t'delete history'\n--5.rebuild-model:\t'rebuild model'--")
+            print("--help: available system commands: \n--1.close-assistant:\t'exit', 'quit','bye','close'\n--2.deleting-model:\t'delete model'\n--3.history-control:\t'pausehistory', 'resumehistory'/'continuehistory'\n--4.delete-history:\t'delete history'\n--5.rebuild-model:\t'rebuild model'\n--6.change-base-model:\t'change base model'\n--7.rename-model\t'rename model'")
             continue
         if ''.join(userinput.split()).lower() in ('exit', 'quit','bye','close'):
             break
@@ -47,7 +48,13 @@ try:
             pause_history=False
             continue
         if ''.join(userinput.split()).lower() in 'rebuildmodel':
-            model.create_model()
+            model.model_create()
+            continue
+        if ''.join(userinput.split()).lower() in 'changebasemodel':
+            model.model_check()
+            continue
+        if ''.join(userinput.split()).lower() in 'renamemodel':
+            model.model_rename()
             continue
 
         response= model.client.chat(model=model.model,messages=[*FileReadWrite.history,{"role":"user","content":userinput}])
