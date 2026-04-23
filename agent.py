@@ -1,27 +1,70 @@
 import sys
+import action.file_read_write as FileReadWrite
 import model
 
+#initialize server
 model.model_start()
-model.get_history()
 
+#initialize action
+pause_history = False
+FileReadWrite.get_history()
+
+#initialize model
 try:
     model.client.chat(model=model.model, messages=[{"role": "system","content": "!!THIS IS A SYSTEM GENERATED MESSAGE TO INITIALIZE THE MODEL, THIS MESSAGE IS DISPLAYED AT THE START OF EACH SESSION, REFRAIN FROM REPLYING TO THIS!!"}])
 except model.ollama.ResponseError as e:
-    print(f"--{e}--")
-    if not model.create_model():
+    if e.status_code == 400 or e.status_code == 404:
+        model.create_model()
+    else:
         model.model_stop()
         sys.exit()
 
-while True:
-    userinput = input("-you: ").strip()
-    if ''.join(userinput.split()).lower() in ('exit', 'quit','bye','close'):
-        break
+print("-- type '\\help' to display the list of available system commands--")
 
-    response= model.client.chat(model=model.model,messages=[*model.history,{"role":"user","content":userinput}])
-    print("-magpie: ",response.message.content)
-    model.history+= [{"role":"user","content":userinput},{"role":"assistant","content":response.message.content}]
-    model.log_history(userinput, response)
 
+try:
+    # agent loop
+    while True:
+        userinput = input("-you: ").strip()
+        #system behaviour
+        if ''.join(userinput.split()).lower() in '\\help':
+            print("--help: available system commands: \n--1.close-assistant:\t'exit', 'quit','bye','close'\n--2.deleting-model:\t'delete model'\n--3.history-control:\t'pausehistory', 'resumehistory'/'continuehistory'\n--4.delete-history:\t'delete history'\n--5.rebuild-model:\t'rebuild model'--")
+            continue
+        if ''.join(userinput.split()).lower() in ('exit', 'quit','bye','close'):
+            break
+        if ''.join(userinput.split()).lower() in 'deletemodel':
+            model.model_delete()
+            sys.exit()
+        if ''.join(userinput.split()).lower() in 'deletehistory':
+            FileReadWrite.delete_history()
+            continue
+        if ''.join(userinput.split()).lower() in 'pausehistory':
+            print("--history has been paused--")
+            pause_history=True
+            continue
+        if ''.join(userinput.split()).lower() in ('resumehistory','continuehistory'):
+            print("--history is being recorded--")
+            pause_history=False
+            continue
+        if ''.join(userinput.split()).lower() in 'rebuildmodel':
+            model.create_model()
+            continue
+
+        response= model.client.chat(model=model.model,messages=[*FileReadWrite.history,{"role":"user","content":userinput}])
+        print("-magpie: ",response.message.content)
+
+        #history recording
+        if not pause_history:
+            FileReadWrite.history += [{"role": "user", "content": userinput},{"role": "assistant", "content": response.message.content}]
+            FileReadWrite.log_history(userinput, response)
+    # agent loop end
+except Exception as e:
+    print(f"--error occurred:{e}--")
+    model.model_stop()
+    sys.exit()
+
+
+#agent exit
 model.model_stop()
 
 
