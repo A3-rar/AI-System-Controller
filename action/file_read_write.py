@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 
 #initialize history
 history=[]
@@ -21,7 +22,6 @@ def get_history():
                     data = json.loads(line)
                     history.append(data[0])
                     history.append(data[1])
-            print("--History loaded successfully--")
         else:
             print("--No prior history found--")
             return
@@ -35,9 +35,15 @@ def delete_history():
             os.remove("history.jsonl")
             if os.path.exists("history.json"):
                 print("--history file deletion failed--")
-            else:
-                print("--history removed successfully--")
         else:
             print("--No history file found--")
     except Exception as e:
         print(f"--Error deleting history: {e}--")
+
+
+def clear_history():
+    global history
+    history=[]
+
+
+
