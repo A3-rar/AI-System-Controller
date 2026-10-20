@@ -1,1 +1,3 @@
-ollama-clear(unrelated).bat
+ini-remover-unrelated.bat
+ollama-clear-unrelated.bat
+__pycache__
