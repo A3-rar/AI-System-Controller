@@ -1,0 +1,5 @@
+{
+  "basemodel": "qwen3",
+  "modelname": "AI_Assistant",
+  "url": "http://localhost:11434"
+}
